@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7ed">
+  <title>今日小计划</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      color: #233b2a;
+      background: #f7f7ed;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: clamp(20px, 5vw, 64px);
+    }
+
+    main { width: min(100%, 780px); }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: .12em;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: #e4edce;
+      font-size: 1.25rem;
+    }
+
+    .card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      border: 1px solid #dce3d3;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #fffef7;
+      box-shadow: 0 18px 48px #314a2610;
+    }
+
+    .content {
+      padding: clamp(26px, 6vw, 54px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .tag {
+      display: inline-block;
+      margin: 0 0 18px;
+      padding: 6px 12px;
+      border-radius: 100px;
+      background: #e9efdc;
+      color: #3c563b;
+      font-size: .82rem;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+      font-size: clamp(1.9rem, 4.5vw, 3.1rem);
+      line-height: 1.22;
+      overflow-wrap: anywhere;
+    }
+
+    .description {
+      margin: 15px 0 0;
+      max-width: 26ch;
+      color: #52634f;
+      line-height: 1.8;
+    }
+
+    button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 100px;
+      padding: 10px 21px;
+      background: #294d37;
+      color: white;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 650;
+    }
+
+    button:hover { background: #1f3e2b; }
+    button:focus-visible { outline: 3px solid #607e43; outline-offset: 4px; }
+    button span { font-size: 1.2rem; }
+
+    .landscape {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 370px;
+      background: linear-gradient(153deg, #dce9be 8%, #cbdcae 62%, #a6bd87);
+    }
+
+    .sun {
+      position: absolute;
+      top: 12%;
+      right: 14%;
+      width: clamp(70px, 13vw, 114px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fbecab;
+      box-shadow: 0 0 45px #fff4bd9e;
+    }
+
+    .hill {
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .hill-far {
+      width: 115%;
+      height: 62%;
+      top: 53%;
+      left: -31%;
+      background: #8fab74;
+      transform: rotate(17deg);
+    }
+
+    .hill-mid {
+      width: 152%;
+      height: 66%;
+      top: 65%;
+      left: 12%;
+      background: #6b8f62;
+      transform: rotate(-23deg);
+    }
+
+    .hill-near {
+      width: 145%;
+      height: 62%;
+      top: 82%;
+      left: -42%;
+      background: #3d654b;
+      transform: rotate(13deg);
+    }
+
+    .landscape::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .18;
+      background-image: radial-gradient(#294d37 0.65px, transparent 0.8px);
+      background-size: 5px 5px;
+    }
+
+    @media (max-width: 620px) {
+      .card { grid-template-columns: 1fr; }
+      .landscape { grid-row: 1; min-height: clamp(155px, 39vw, 225px); }
+      .content { gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="mark" aria-hidden="true">☀</span>
+      <h1>今日小计划</h1>
+    </header>
+
+    <section class="card" aria-labelledby="plan-title">
+      <div class="content">
+        <div aria-live="polite" aria-atomic="true">
+          <p class="tag" id="plan-details"></p>
+          <h2 id="plan-title"></h2>
+          <p class="description" id="plan-description"></p>
+        </div>
+        <button id="next-plan" type="button"><span aria-hidden="true">↻</span> 换一条</button>
+        <noscript>请启用 JavaScript 以查看随机计划。</noscript>
+      </div>
+      <div class="landscape" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="hill hill-far"></div>
+        <div class="hill hill-mid"></div>
+        <div class="hill hill-near"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const plans = [
+      {
+        category: '放松一下',
+        minutes: 10,
+        title: '出去走一小圈',
+        description: '放下手机，在附近慢慢走十分钟。留意路上的三种颜色，回来时记下你最喜欢的一种。',
+      },
+      {
+        category: '记录生活',
+        minutes: 3,
+        title: '记下一件顺心事',
+        description: '从今天挑一件让你觉得顺心的小事，写下发生了什么，以及你想记住的一个细节。',
+      },
+      {
+        category: '保持联系',
+        minutes: 2,
+        title: '给朋友发句问候',
+        description: '选一个最近想起的人，发一句简单的问候。可以从“今天路过那家店，想起你了”开始。',
+      },
+      {
+        category: '整理空间',
+        minutes: 5,
+        title: '腾出一小块桌面',
+        description: '设五分钟计时，把手边三样东西放回原位，给常用的东西留一个好拿的位置。',
+      },
+      {
+        category: '照顾自己',
+        minutes: 3,
+        title: '喝杯水，歇一会儿',
+        description: '倒一杯水，放下手头的事，慢慢喝几口。轻轻转动肩膀，再决定接下来做什么。',
+      },
+      {
+        category: '开始行动',
+        minutes: 5,
+        title: '完成一个小步骤',
+        description: '从待办里挑一件拖了一阵的事，做一个五分钟内能完成的步骤，比如给文档写好标题。',
+      },
+      {
+        category: '留点时间',
+        minutes: 5,
+        title: '认真听完一首歌',
+        description: '选一首喜欢的歌，从头听到尾。听的时候把手机放在一旁，留意一段平时容易忽略的旋律。',
+      },
+      {
+        category: '记录生活',
+        minutes: 3,
+        title: '给今天拍张照片',
+        description: '找一个值得留住的小细节，拍下来。可以是窗光、一杯茶，或是刚好经过的一朵云。',
+      },
+      {
+        category: '准备明天',
+        minutes: 5,
+        title: '为明早做件小事',
+        description: '提前装好包、把钥匙放在门边，或选好明天要穿的衣服。做完其中一件就可以了。',
+      },
+      {
+        category: '保持联系',
+        minutes: 3,
+        title: '说一声具体的谢谢',
+        description: '想想最近帮过你的人，告诉对方是哪件小事帮到了你，以及它让你轻松了什么。',
+      },
+    ];
+
+    const details = document.querySelector('#plan-details');
+    const title = document.querySelector('#plan-title');
+    const description = document.querySelector('#plan-description');
+    let currentIndex = -1;
+
+    function showRandomPlan() {
+      const hasCurrentPlan = currentIndex >= 0;
+      const choices = plans.length - Number(hasCurrentPlan);
+      const randomIndex = Math.floor(Math.random() * choices);
+      currentIndex = hasCurrentPlan && randomIndex >= currentIndex ? randomIndex + 1 : randomIndex;
+
+      const plan = plans[currentIndex];
+      details.textContent = `${plan.category} · ${plan.minutes} 分钟`;
+      title.textContent = plan.title;
+      description.textContent = plan.description;
+    }
+
+    document.querySelector('#next-plan').addEventListener('click', showRandomPlan);
+    showRandomPlan();
+  </script>
+</body>
+</html>
